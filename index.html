@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Studio — Bit2Me</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #f0ede8;
+    --text2: #9a9590;
+    --text3: #5a5550;
+    --accent: #e8c547;
+    --accent2: #c8a820;
+    --accent-dim: rgba(232, 197, 71, 0.12);
+    --red: #e05050;
+    --green: #50c878;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .api-key-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .api-input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    width: 240px;
+    transition: border-color 0.2s;
+  }
+
+  .api-input:focus { outline: none; border-color: var(--accent); }
+  .api-input::placeholder { color: var(--text3); }
+
+  .api-status {
+    font-size: 12px;
+    color: var(--text3);
+    white-space: nowrap;
+  }
+
+  .api-status.ok { color: var(--green); }
+  .api-status.err { color: var(--red); }
+
+  /* ── Layout ── */
+  .container {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    height: calc(100vh - 61px);
+    position: sticky;
+    top: 61px;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .tab {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 14px 16px;
+    color: var(--text3);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { color: var(--text2); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .form-area {
+    padding: 1.5rem;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .field { margin-bottom: 1rem; }
+
+  .field label {
+    display: block;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  textarea, select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+
+  textarea { resize: none; }
+  textarea:focus, select:focus { outline: none; border-color: var(--border2); }
+  textarea::placeholder { color: var(--text3); }
+
+  select {
+    appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5550' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  /* Chips */
+  .chip-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .chip:hover { border-color: var(--border2); color: var(--text); }
+  .chip.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+  /* Length toggle */
+  .length-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+
+  .len-btn {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text2);
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .len-btn:not(:last-child) { border-right: 1px solid var(--border); }
+  .len-btn.active { background: var(--accent-dim); color: var(--accent); }
+
+  /* Row */
+  .form-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  .form-row select { flex: 0 0 auto; width: auto; font-size: 12px; padding: 9px 32px 9px 10px; }
+
+  /* Generate button */
+  .btn-generate {
+    flex: 1;
+    padding: 10px 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #0f0f0f;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-generate:hover { background: #f0d060; }
+  .btn-generate:disabled { opacity: 0.4; cursor: not-allowed; background: var(--accent); }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: #0f0f0f;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .btn-generate.loading .spinner { display: block; }
+  .btn-generate.loading .btn-label { display: none; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Output area ── */
+  .output-area {
+    padding: 2rem;
+    overflow-y: auto;
+    height: calc(100vh - 61px);
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .output-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+    opacity: 0.4;
+  }
+
+  .output-empty-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .output-empty h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text2);
+  }
+
+  .output-empty p {
+    font-size: 13px;
+    color: var(--text3);
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  /* Result cards */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    animation: fadeUp 0.3s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .result-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(232, 197, 71, 0.25);
+  }
+
+  .result-type {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-copy {
+    font-size: 12px;
+    padding: 5px 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-copy:hover { border-color: var(--border2); color: var(--text); }
+  .btn-copy.copied { background: rgba(80, 200, 120, 0.1); border-color: rgba(80, 200, 120, 0.3); color: var(--green); }
+
+  .result-text {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-weight: 300;
+  }
+
+  .result-section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .result-section-label:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+
+  /* Error */
+  .error-card {
+    background: rgba(224, 80, 80, 0.08);
+    border: 1px solid rgba(224, 80, 80, 0.2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.5rem;
+    font-size: 13px;
+    color: var(--red);
+    line-height: 1.6;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1rem 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    LinkedIn Studio
+  </div>
+  <div class="api-key-area">
+    <input class="api-input" type="password" id="apiKey" placeholder="sk-ant-api... (Anthropic API key)" oninput="checkKey()">
+    <span class="api-status" id="apiStatus">No key</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('post')">Write post</button>
+      <button class="tab" onclick="switchTab('reply')">Reply to post</button>
+      <button class="tab" onclick="switchTab('comment')">Reply to comment</button>
+      <button class="tab" onclick="switchTab('engage')">Engage</button>
+    </div>
+
+    <div class="form-area">
+
+      <!-- WRITE POST -->
+      <div class="pane active" id="pane-post">
+        <div class="field">
+          <label>Topic (optional)</label>
+          <textarea id="post-topic" rows="2" placeholder="e.g. Institutional Bitcoin adoption in Europe"></textarea>
+        </div>
+        <div class="field">
+          <label>Brain dump</label>
+          <textarea id="post-dump" rows="5" placeholder="Write freely — rough ideas, opinions, stories, lessons. The messier the better."></textarea>
+        </div>
+        <div class="chip-label">Tone</div>
+        <div class="chips" id="post-tones">
+          <span class="chip active" onclick="pickChip(this,'post-tones')">Thoughtful</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Opinionated</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Storytelling</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Practical tips</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Contrarian</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Inspirational</span>
+          <span class="chip" onclick="pickChip(this,'post-tones')">Conversational</span>
+        </div>
+        <div class="chip-label">Length</div>
+        <div class="length-toggle" id="post-length">
+          <button class="len-btn active" onclick="pickLen(this,'post-length','standard')">Standard (100–250 words)</button>
+          <button class="len-btn" onclick="pickLen(this,'post-length','short')">Short (up to 50 words)</button>
+        </div>
+        <div class="form-row">
+          <select id="post-count">
+            <option value="1">1 post</option>
+            <option value="2" selected>2 posts</option>
+            <option value="3">3 posts</option>
+          </select>
+          <button class="btn-generate" id="btn-post" onclick="generate('post')">
+            <div class="spinner"></div>
+            <span class="btn-label">Generate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- REPLY TO POST -->
+      <div class="pane" id="pane-reply">
+        <div class="field">
+          <label>Post or comment to reply to</label>
+          <textarea id="reply-original" rows="6" placeholder="Paste the post or comment here…"></textarea>
+        </div>
+        <div class="field">
+          <label>Your angle (optional)</label>
+          <textarea id="reply-context" rows="2" placeholder="Any specific point you want to make?"></textarea>
+        </div>
+        <div class="chip-label">Reply style</div>
+        <div class="chips" id="reply-tones">
+          <span class="chip active" onclick="pickChip(this,'reply-tones')">Supportive</span>
+          <span class="chip" onclick="pickChip(this,'reply-tones')">Adds nuance</span>
+          <span class="chip" onclick="pickChip(this,'reply-tones')">Respectfully disagrees</span>
+          <span class="chip" onclick="pickChip(this,'reply-tones')">Asks a question</span>
+          <span class="chip" onclick="pickChip(this,'reply-tones')">Builds on the idea</span>
+        </div>
+        <div class="chip-label">Length</div>
+        <div class="length-toggle" id="reply-length">
+          <button class="len-btn active" onclick="pickLen(this,'reply-length','standard')">Standard (40–120 words)</button>
+          <button class="len-btn" onclick="pickLen(this,'reply-length','short')">Short (up to 30 words)</button>
+        </div>
+        <div class="form-row">
+          <select id="reply-count">
+            <option value="1">1 reply</option>
+            <option value="2" selected>2 replies</option>
+            <option value="3">3 replies</option>
+          </select>
+          <button class="btn-generate" id="btn-reply" onclick="generate('reply')">
+            <div class="spinner"></div>
+            <span class="btn-label">Generate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- REPLY TO COMMENT -->
+      <div class="pane" id="pane-comment">
+        <div class="field">
+          <label>Your original post (optional but helpful)</label>
+          <textarea id="comment-post" rows="3" placeholder="Paste your original post for context…"></textarea>
+        </div>
+        <div class="field">
+          <label>Comment to reply to</label>
+          <textarea id="comment-original" rows="4" placeholder="Paste the comment left on your post…"></textarea>
+        </div>
+        <div class="field">
+          <label>Your angle (optional)</label>
+          <textarea id="comment-context" rows="2" placeholder="Specific point you want to make?"></textarea>
+        </div>
+        <div class="chip-label">Reply style</div>
+        <div class="chips" id="comment-tones">
+          <span class="chip active" onclick="pickChip(this,'comment-tones')">Warm and grateful</span>
+          <span class="chip" onclick="pickChip(this,'comment-tones')">Adds nuance</span>
+          <span class="chip" onclick="pickChip(this,'comment-tones')">Respectfully disagrees</span>
+          <span class="chip" onclick="pickChip(this,'comment-tones')">Asks a question</span>
+          <span class="chip" onclick="pickChip(this,'comment-tones')">Builds on the idea</span>
+          <span class="chip" onclick="pickChip(this,'comment-tones')">Conversational</span>
+        </div>
+        <div class="chip-label">Length</div>
+        <div class="length-toggle" id="comment-length">
+          <button class="len-btn active" onclick="pickLen(this,'comment-length','standard')">Standard (40–120 words)</button>
+          <button class="len-btn" onclick="pickLen(this,'comment-length','short')">Short (up to 30 words)</button>
+        </div>
+        <div class="form-row">
+          <select id="comment-count">
+            <option value="1">1 reply</option>
+            <option value="2" selected>2 replies</option>
+            <option value="3">3 replies</option>
+          </select>
+          <button class="btn-generate" id="btn-comment" onclick="generate('comment')">
+            <div class="spinner"></div>
+            <span class="btn-label">Generate</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ENGAGE -->
+      <div class="pane" id="pane-engage">
+        <div class="field">
+          <label>Someone else's post</label>
+          <textarea id="engage-post" rows="7" placeholder="Paste the post you want to engage with…"></textarea>
+        </div>
+        <div class="field">
+          <label>Your angle (optional)</label>
+          <textarea id="engage-context" rows="2" placeholder="Your take or any Bit2Me context to add?"></textarea>
+        </div>
+        <div class="chip-label">Tone</div>
+        <div class="chips" id="engage-tones">
+          <span class="chip active" onclick="pickChip(this,'engage-tones')">Thoughtful</span>
+          <span class="chip" onclick="pickChip(this,'engage-tones')">Opinionated</span>
+          <span class="chip" onclick="pickChip(this,'engage-tones')">Builds on the idea</span>
+          <span class="chip" onclick="pickChip(this,'engage-tones')">Contrarian</span>
+          <span class="chip" onclick="pickChip(this,'engage-tones')">Inspirational</span>
+        </div>
+        <div class="chip-label">Repost length</div>
+        <div class="length-toggle" id="engage-length">
+          <button class="len-btn active" onclick="pickLen(this,'engage-length','standard')">Standard (100–200 words)</button>
+          <button class="len-btn" onclick="pickLen(this,'engage-length','short')">Short (up to 60 words)</button>
+        </div>
+        <div class="form-row">
+          <button class="btn-generate" id="btn-engage" onclick="generate('engage')" style="flex: 1">
+            <div class="spinner"></div>
+            <span class="btn-label">Generate comment + repost</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Output -->
+  <main class="output-area" id="output">
+    <div class="output-empty" id="empty-state">
+      <div class="output-empty-icon">✦</div>
+      <h3>Ready to write</h3>
+      <p>Fill in the form on the left, enter your Anthropic API key above, and hit Generate.</p>
+    </div>
+  </main>
+
+</div>
+
+<script>
+const STYLE_NOTE = 'Write in flowing prose only. No bullet points, no em dashes, no hyphens used as list markers, no dashes of any kind. Short paragraphs only. Never start with "I" as the very first word.';
+
+const SYSTEM = `You are a LinkedIn content assistant for a professional working at Bit2Me, a MiCA-compliant crypto infrastructure company based in Spain operating across EU markets.
+
+Rules you must always follow:
+- Always write in English, regardless of the language of any input
+- Bit2Me offers crypto tools and infrastructure for businesses — never advise on investment strategy, only reference Bit2Me as an infrastructure and tools provider
+- ${STYLE_NOTE}
+- Never use hashtags unless specifically asked
+- Never open replies with "Great post!" or similar filler phrases
+- Avoid clichés and AI-sounding phrasing`;
+
+let lengths = { post: 'standard', reply: 'standard', comment: 'standard', engage: 'standard' };
+
+function checkKey() {
+  const k = document.getElementById('apiKey').value.trim();
+  const s = document.getElementById('apiStatus');
+  if (!k) { s.textContent = 'No key'; s.className = 'api-status'; }
+  else if (k.startsWith('sk-ant-')) { s.textContent = '● Ready'; s.className = 'api-status ok'; }
+  else { s.textContent = 'Invalid key format'; s.className = 'api-status err'; }
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[onclick="switchTab('${t}')"]`).classList.add('active');
+  document.getElementById('pane-' + t).classList.add('active');
+}
+
+function pickChip(el, gridId) {
+  document.querySelectorAll('#' + gridId + ' .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function pickLen(btn, groupId, val) {
+  document.querySelectorAll('#' + groupId + ' .len-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const tab = groupId.split('-')[0];
+  lengths[tab] = val;
+}
+
+function getTone(gridId) {
+  const s = document.querySelector('#' + gridId + ' .chip.active');
+  return s ? s.textContent.trim() : '';
+}
+
+function buildPrompt(type) {
+  const len = lengths[type];
+
+  if (type === 'post') {
+    const topic = document.getElementById('post-topic').value.trim();
+    const dump = document.getElementById('post-dump').value.trim();
+    const tone = getTone('post-tones');
+    const count = document.getElementById('post-count').value;
+    const lengthDesc = len === 'short' ? 'up to 50 words — punchy single idea, works well with a photo' : '100 to 250 words with a strong opening hook';
+    return `Write ${count} distinct LinkedIn post${count > 1 ? 's' : ''}.
+
+Topic: ${topic || '(none)'}
+Brain dump: ${dump || '(none)'}
+Tone: ${tone}
+Length per post: ${lengthDesc}
+
+${count > 1 ? 'Number each post clearly: 1. [post] 2. [post] etc.' : 'Output only the post text, nothing else.'}
+
+${STYLE_NOTE}`;
+  }
+
+  if (type === 'reply') {
+    const original = document.getElementById('reply-original').value.trim();
+    const context = document.getElementById('reply-context').value.trim();
+    const tone = getTone('reply-tones');
+    const count = document.getElementById('reply-count').value;
+    const lengthDesc = len === 'short' ? 'up to 30 words' : '40 to 120 words';
+    return `Write ${count} LinkedIn repl${count > 1 ? 'ies' : 'y'} to this post or comment.
+
+Original post/comment:
+"""
+${original}
+"""
+${context ? `\nMy angle: ${context}\n` : ''}
+Reply style: ${tone}
+Length: ${lengthDesc}
+
+${count > 1 ? 'Number each reply: 1. [reply] 2. [reply] etc.' : 'Output only the reply text, nothing else.'}
+
+${STYLE_NOTE}`;
+  }
+
+  if (type === 'comment') {
+    const post = document.getElementById('comment-post').value.trim();
+    const comment = document.getElementById('comment-original').value.trim();
+    const context = document.getElementById('comment-context').value.trim();
+    const tone = getTone('comment-tones');
+    const count = document.getElementById('comment-count').value;
+    const lengthDesc = len === 'short' ? 'up to 30 words' : '40 to 120 words';
+    return `Write ${count} repl${count > 1 ? 'ies' : 'y'} to a comment left on my LinkedIn post.
+
+${post ? `My original post:\n"""\n${post}\n"""\n` : ''}
+Comment to reply to:
+"""
+${comment}
+"""
+${context ? `\nMy angle: ${context}\n` : ''}
+Reply style: ${tone}
+Length: ${lengthDesc}
+
+${count > 1 ? 'Number each reply: 1. [reply] 2. [reply] etc.' : 'Output only the reply text, nothing else.'}
+
+${STYLE_NOTE}`;
+  }
+
+  if (type === 'engage') {
+    const post = document.getElementById('engage-post').value.trim();
+    const context = document.getElementById('engage-context').value.trim();
+    const tone = getTone('engage-tones');
+    const lengthDesc = len === 'short' ? 'up to 60 words' : '100 to 200 words';
+    return `Generate two things for engaging with someone else's LinkedIn post:
+
+1. A SHORT COMMENT (40 to 80 words) to leave directly on their post. Should feel genuine and add value.
+2. A REPOST DRAFT (${lengthDesc}) — a new post that shares their content and adds my own perspective.
+
+Original post:
+"""
+${post}
+"""
+${context ? `\nMy angle: ${context}\n` : ''}
+Tone: ${tone}
+
+Format your response as:
+COMMENT:
+[comment text]
+
+REPOST:
+[repost text]
+
+${STYLE_NOTE}`;
+  }
+}
+
+function parseEngageResponse(text) {
+  const commentMatch = text.match(/COMMENT:\s*([\s\S]*?)(?=\nREPOST:|$)/i);
+  const repostMatch = text.match(/REPOST:\s*([\s\S]*?)$/i);
+  return {
+    comment: commentMatch ? commentMatch[1].trim() : '',
+    repost: repostMatch ? repostMatch[1].trim() : text.trim()
+  };
+}
+
+function parseNumberedList(text, count) {
+  if (count == 1) return [text.trim()];
+  const items = [];
+  const lines = text.split('\n');
+  let current = '';
+  for (const line of lines) {
+    const m = line.match(/^\s*\d+[.)]\s+(.*)/);
+    if (m) {
+      if (current.trim()) items.push(current.trim());
+      current = m[1];
+    } else if (current && line.trim()) {
+      current += '\n' + line;
+    }
+  }
+  if (current.trim()) items.push(current.trim());
+  return items.length ? items : [text.trim()];
+}
+
+function addCard(content, label, type = '') {
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+
+  const card = document.createElement('div');
+  card.className = 'result-card';
+
+  const typeLabels = {
+    post: 'Post', reply: 'Reply', comment: 'Comment reply', engage_comment: 'Comment', engage_repost: 'Repost'
+  };
+
+  card.innerHTML = `
+    <div class="result-card-header">
+      <div class="result-meta">
+        <span class="result-badge">${label}</span>
+        <span class="result-type">${typeLabels[type] || ''}</span>
+      </div>
+      <div class="result-actions">
+        <button class="btn-copy" onclick="copyText(this, ${JSON.stringify(content)})">Copy</button>
+      </div>
+    </div>
+    <div class="result-text">${escHtml(content)}</div>
+  `;
+
+  const output = document.getElementById('output');
+  output.insertBefore(card, output.firstChild);
+}
+
+function addError(msg) {
+  const empty = document.getElementById('empty-state');
+  if (empty) empty.remove();
+  const card = document.createElement('div');
+  card.className = 'error-card';
+  card.textContent = msg;
+  const output = document.getElementById('output');
+  output.insertBefore(card, output.firstChild);
+}
+
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function generate(type) {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { alert('Please enter your Anthropic API key first.'); return; }
+
+  // Validate required fields
+  if (type === 'post') {
+    const t = document.getElementById('post-topic').value.trim();
+    const d = document.getElementById('post-dump').value.trim();
+    if (!t && !d) { alert('Please add a topic or brain dump.'); return; }
+  }
+  if (type === 'reply' && !document.getElementById('reply-original').value.trim()) {
+    alert('Please paste the post or comment to reply to.'); return;
+  }
+  if (type === 'comment' && !document.getElementById('comment-original').value.trim()) {
+    alert('Please paste the comment you want to reply to.'); return;
+  }
+  if (type === 'engage' && !document.getElementById('engage-post').value.trim()) {
+    alert('Please paste the post you want to engage with.'); return;
+  }
+
+  const btn = document.getElementById('btn-' + type);
+  btn.disabled = true;
+  btn.classList.add('loading');
+
+  const prompt = buildPrompt(type);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1500,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || 'HTTP ' + res.status);
+    }
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+
+    if (type === 'engage') {
+      const parsed = parseEngageResponse(text);
+      if (parsed.repost) addCard(parsed.repost, 'Repost', 'engage_repost');
+      if (parsed.comment) addCard(parsed.comment, 'Comment', 'engage_comment');
+    } else {
+      const count = parseInt(document.getElementById(type + '-count')?.value || '1');
+      const items = parseNumberedList(text, count);
+      items.reverse().forEach((item, i) => {
+        const label = items.length > 1 ? `Option ${items.length - i}` : 'Result';
+        addCard(item, label, type);
+      });
+    }
+
+  } catch (e) {
+    addError('Error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.classList.remove('loading');
+  }
+}
+
+// Save API key to localStorage
+document.getElementById('apiKey').addEventListener('change', () => {
+  localStorage.setItem('b2m_apikey', document.getElementById('apiKey').value);
+});
+
+// Restore on load
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('b2m_apikey');
+  if (saved) {
+    document.getElementById('apiKey').value = saved;
+    checkKey();
+  }
+});
+</script>
+</body>
+</html>
